@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Tablero SCRUM actualizado - Priorify (con etiquetas)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #1a2a3a 0%, #0f1a24 100%);
+            font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+            padding: 2rem 1.5rem;
+            min-height: 100vh;
+        }
+
+        .board-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(0, 0, 0, 0.15);
+            border-radius: 20px;
+            padding: 1.2rem;
+            box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.4);
+        }
+
+        .board-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+            padding: 0 0.5rem;
+        }
+
+        .board-header h1 {
+            color: white;
+            font-weight: 600;
+            font-size: 1.8rem;
+            letter-spacing: -0.5px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            backdrop-filter: blur(4px);
+        }
+
+        .board-header p {
+            color: #cbd5e1;
+            font-size: 0.85rem;
+            background: #0f212e;
+            padding: 0.4rem 1rem;
+            border-radius: 30px;
+        }
+
+        .board-lists {
+            display: flex;
+            gap: 1.2rem;
+            overflow-x: auto;
+            padding: 0.5rem 0.2rem 1rem 0.2rem;
+            scrollbar-width: thin;
+        }
+
+        .list {
+            background: #ebecf0;
+            border-radius: 16px;
+            width: 280px;
+            min-width: 280px;
+            display: flex;
+            flex-direction: column;
+            max-height: 75vh;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            transition: transform 0.1s ease;
+        }
+
+        .list:hover {
+            transform: translateY(-2px);
+        }
+
+        .list-header {
+            padding: 0.8rem 1rem;
+            background: #ffffffd9;
+            border-radius: 16px 16px 0 0;
+            border-bottom: 1px solid #d0d4da;
+            font-weight: 600;
+            font-size: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .list-header span:first-child {
+            background: #e2e4e9;
+            padding: 0.2rem 0.6rem;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: normal;
+            color: #2c3e4e;
+        }
+
+        .list-cards {
+            padding: 0.8rem;
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.7rem;
+            min-height: 280px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 0.7rem 0.9rem;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid;
+            transition: all 0.1s;
+            cursor: default;
+        }
+
+        .card:hover {
+            background: #fefefe;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-title {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #172b4d;
+            margin-bottom: 0.3rem;
+        }
+
+        .card-desc {
+            font-size: 0.7rem;
+            color: #5e6c84;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-badge {
+            display: inline-block;
+            background: #e9ecef;
+            border-radius: 20px;
+            padding: 0.2rem 0.5rem;
+            font-size: 0.65rem;
+            font-weight: 500;
+            color: #2c3e50;
+            margin-right: 0.3rem;
+        }
+
+        /* Etiquetas de área */
+        .label-frontend {
+            background: #C6F6D5;
+            color: #22543D;
+        }
+
+        .label-backend {
+            background: #BEE3F8;
+            color: #2C5282;
+        }
+
+        .label-docs {
+            background: #FEEBC8;
+            color: #9C4221;
+        }
+
+        .priority-high {
+            border-left-color: #e53e3e;
+        }
+
+        .priority-med {
+            border-left-color: #ed8936;
+        }
+
+        .priority-low {
+            border-left-color: #48bb78;
+        }
+
+        .organic-error {
+            margin-top: 2rem;
+            background: #fff7e6;
+            border-left: 6px solid #f5a623;
+            border-radius: 20px;
+            padding: 1rem 1.5rem;
+            display: flex;
+            gap: 0.8rem;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            font-size: 0.85rem;
+            color: #7b5e2c;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 1.5rem;
+            font-size: 0.7rem;
+            color: #a0b3c9;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="board-container">
+        <div class="board-header">
+            <h1> Priorify – Tablero SCRUM actualizado</h1>
+            <p> Sprint 2 · Etiquetas: Frontend &nbsp; Backend &nbsp; Documentación</p>
+        </div>
+
+        <div class="board-lists">
+            <!-- BACKLOG -->
+            <div class="list">
+                <div class="list-header">
+                    Backlog
+                    <span>6 tareas</span>
+                </div>
+                <div class="list-cards">
+                    <div class="card priority-med">
+                        <div class="card-title"> Editar perfil de usuario</div>
+                        <div class="card-desc">Permitir cambiar foto y nombre</div>
+                        <div><span class="card-badge label-frontend"> Frontend</span><span
+                                class="card-badge">Historia</span></div>
+                    </div>
+                    <div class="card priority-low">
+                        <div class="card-title"> Modo oscuro</div>
+                        <div class="card-desc">Tema oscuro para la app</div>
+                        <div><span class="card-badge label-frontend"> Frontend</span><span
+                                class="card-badge">Mejora</span></div>
+                    </div>
+                    <div class="card priority-high">
+                        <div class="card-title"> Notificaciones push en iOS</div>
+                        <div class="card-desc">Configurar FCM para iOS</div>
+                        <div><span class="card-badge label-backend"> Backend</span><span class="card-badge">Bug</span>
+                        </div>
+                    </div>
+                    <div class="card priority-med">
+                        <div class="card-title"> Adjuntar imágenes a tareas</div>
+                        <div class="card-desc">Premium (mockup)</div>
+                        <div><span class="card-badge label-frontend"> Frontend</span><span
+                                class="card-badge label-backend"> Backend</span><span class="card-badge">Futuro</span>
+                        </div>
+                    </div>
+                    <div class="card priority-med">
+                        <div class="card-title"> Documentar API de sincronización</div>
+                        <div class="card-desc">Guía para desarrolladores</div>
+                        <div><span class="card-badge label-docs"> Documentación</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SPRINT 2 -->
+            <div class="list">
+                <div class="list-header">
+                    🏃 Sprint 2
+                    <span>5 tareas</span>
+                </div>
+                <div class="list-cards">
+                    <div class="card priority-high">
+                        <div class="card-title"> Registro con email + Google</div>
+                        <div class="card-desc">Firebase Auth integrado</div>
+                        <div><span class="card-badge label-backend"> Backend</span><span class="card-badge">Adrián
+                                (PO)</span></div>
+                    </div>
+                    <div class="card priority-high">
+                        <div class="card-title"> CRUD tareas personales</div>
+                        <div class="card-desc">Crear, editar, eliminar tareas</div>
+                        <div><span class="card-badge label-frontend"> Frontend</span><span
+                                class="card-badge label-backend"> Backend</span><span class="card-badge">José</span>
+                        </div>
+                    </div>
+                    <div class="card priority-med">
+                        <div class="card-title"> Prioridades visuales</div>
+                        <div class="card-desc">Colores y etiquetas</div>
+                        <div><span class="card-badge label-frontend"> Frontend</span><span
+                                class="card-badge">Daniela</span></div>
+                    </div>
+                    <div class="card priority-med">
+                        <div class="card-title"> SQLite local (offline first)</div>
+                        <div class="card-desc">Guardar tareas sin internet</div>
+                        <div><span class="card-badge label-backend"> Backend</span><span
+                                class="card-badge">Esteban</span></div>
+                    </div>
+                    <div class="card priority-high">
+                        <div class="card-title"> Crear equipos y códigos</div>
+                        <div class="card-desc">Lógica de invitación</div>
+                        <div><span class="card-badge label-backend"> Backend</span><span
+                                class="card-badge">Daniela</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- EN PROGRESO -->
+            <div class="list">
+                <div class="list-header">
+                    En progreso
+                    <span>2 tareas (WIP límite 3)</span>
+                </div>
+                <div class="list-cards">
+                    <div class="card priority-high">
+                        <div class="card-title"> Sincronización offline</div>
+                        <div class="card-desc">Cola FIFO + reintentos</div>
+                        <div><span class="card-badge label-backend"> Backend</span><span class="card-badge">Esteban /
+                                José</span></div>
+                    </div>
+                    <div class="card priority-med">
+                        <div class="card-title"> Manual de usuario básico</div>
+                        <div class="card-desc">Guía de primeros pasos</div>
+                        <div><span class="card-badge label-docs">Documentación</span><span class="card-badge">María
+                                (SM)</span></div>
+                    </div>
+                    <!-- Tarjeta duplicada-->
+                    <div class="card priority-high" style="opacity:0.85; background:#fef2e8;">
+                        <div class="card-title">Sincronización offline</div>
+                        <div class="card-desc">Se necesita mas tiempo del estimado, debido a requisitos técnicos</div>
+                        <div><span class="card-badge label-backend">Backend</span><span class="card-badge">Corregido
+                                luego</span></div>
+                    </div>
+                </div>
+                <div style="font-size:0.65rem; padding:0 0.8rem 0.6rem 0.8rem; color:#b85c00;">❗ Se excedió WIP
+                    momentáneamente</div>
+            </div>
+
+            <!-- EN REVISIÓN -->
+            <div class="list">
+                <div class="list-header">
+                    🔍 En revisión
+                    <span>3 tareas</span>
+                </div>
+                <div class="list-cards">
+                    <div class="card priority-high">
+                        <div class="card-title"> Pruebas de registro</div>
+                        <div class="card-desc">Unitarias + integración</div>
+                        <div><span class="card-badge label-backend"> Backend</span><span class="card-badge">QA
+                                simulado</span></div>
+                    </div>
+                    <div class="card priority-med">
+                        <div class="card-title"> UI de lista de tareas</div>
+                        <div class="card-desc">Revisión de diseño</div>
+                        <div><span class="card-badge label-frontend"> Frontend</span><span class="card-badge">María
+                                (SM)</span></div>
+                    </div>
+                    <div class="card priority-low">
+                        <div class="card-title"> Documentación de requisitos v2</div>
+                        <div class="card-desc">Actualización semana 2</div>
+                        <div><span class="card-badge label-docs"> Documentación</span><span
+                                class="card-badge">Entregable</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TERMINADO -->
+            <div class="list">
+                <div class="list-header">
+                    Terminado
+                    <span>4 tareas</span>
+                </div>
+                <div class="list-cards">
+                    <div class="card priority-low">
+                        <div class="card-title"> Documento de requisitos v1</div>
+                        <div class="card-desc">Semana 1</div>
+                        <div><span class="card-badge label-docs"> Documentación</span><span
+                                class="card-badge">Entregado</span></div>
+                    </div>
+                    <div class="card priority-low">
+                        <div class="card-title"> Diagrama casos de uso inicial</div>
+                        <div class="card-desc">Semana 1</div>
+                        <div><span class="card-badge label-docs">Documentación</span><span
+                                class="card-badge">Aprobado</span></div>
+                    </div>
+                    <div class="card priority-med">
+                        <div class="card-title"> Estructura de navegación</div>
+                        <div class="card-desc">Bottom navbar</div>
+                        <div><span class="card-badge label-frontend"> Frontend</span><span
+                                class="card-badge">Done</span></div>
+                    </div>
+                    <div class="card priority-high">
+                        <div class="card-title"> Diagrama de clases v1</div>
+                        <div class="card-desc">Entregado semana 3</div>
+                        <div><span class="card-badge label-docs"> Documentación</span><span
+                                class="card-badge">Completado</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="organic-error">
+            <div class="icon-warning"></div>
+            <div> Tablero simulado para proyecto Priorify · Metodología SCRUM · Fuente: elaboración propia (adaptado de
+                Trello)
+                <footer>
+                </footer>
+            </div>
+</body>
+
+</html>
